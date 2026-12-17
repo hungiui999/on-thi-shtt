@@ -164,6 +164,7 @@
     else if (viewName === "flashcards") renderFlashcards();
     else if (viewName === "quiz") renderQuiz();
     else if (viewName === "gallery") renderGallery();
+    window.dispatchEvent(new CustomEvent("webhoc:view", { detail: viewName }));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
