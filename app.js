@@ -7,10 +7,47 @@
   const TABLES = window.CHEATSHEET_TABLES || [];
   const FLASHCARDS = window.FLASHCARDS_DATA || [];
   const QUESTIONS = window.QUESTIONS_DATA || [];
+  // Ngân hàng đề kiểm tra (từ tài liệu Google Drive) — không gắn trang sách
+  const BANK = window.BANK_DATA || { topics: {}, sets: {}, questions: [] };
+  const BANK_TOPICS = BANK.topics || {};
+  const BANK_QS = (BANK.questions || []).map((q) => Object.assign({}, q, { kind: "bank", page: null, lessonId: null, type: "bank", isHighlight: false }));
+  const ALL_QS = QUESTIONS.concat(BANK_QS);
+  const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
   const PAGE_MAP = new Map(PAGES.map((p) => [p.page, p]));
   const LESSON_MAP = new Map(LESSONS.map((l) => [l.id, l]));
-  const QUESTION_MAP = new Map(QUESTIONS.map((q) => [q.id, q]));
+  const QUESTION_MAP = new Map(ALL_QS.map((q) => [q.id, q]));
+
+  function qGroupKey(q) {
+    return q.kind === "bank" ? "bank:" + q.topic : q.lessonId;
+  }
+
+  function qGroupLabel(q) {
+    if (q.kind === "bank") return "🏫 Ngân hàng đề · " + (BANK_TOPICS[q.topic] || "Khác");
+    const l = LESSON_MAP.get(q.lessonId);
+    return l ? l.unit + ": " + l.title : "";
+  }
+
+  function toSessionItem(q, shuffle) {
+    const indexedOpts = q.options.map((text, idx) => ({ text, isRight: idx === q.answer }));
+    const finalOpts = shuffle ? shuffleArray(indexedOpts) : indexedOpts;
+    return {
+      id: q.id,
+      kind: q.kind || "book",
+      topic: q.topic || null,
+      lessonId: q.lessonId,
+      page: q.page,
+      type: q.type,
+      isHighlight: q.isHighlight,
+      question: q.question,
+      options: finalOpts.map((o) => o.text),
+      answer: finalOpts.findIndex((o) => o.isRight),
+      explanation: q.explanation,
+      doubt: q.doubt || "",
+      selected: null,
+      locked: false
+    };
+  }
 
   function esc(str) {
     if (str === null || str === undefined) return "";
@@ -73,6 +110,8 @@
         mode: "practice", // 'practice' | 'exam'
         source: "all", // 'all' | 'lessons' | 'highlight' | 'timeline' | 'case' | 'distinction' | 'wrong' | 'flagged'
         selectedLessons: LESSONS.map((l) => l.id),
+        bankTopics: Object.keys(BANK_TOPICS),
+        ids: [],
         count: 20,
         minutes: 25,
         shuffleQuestions: true,
@@ -183,6 +222,53 @@
 
     const highlightQsCount = QUESTIONS.filter((q) => q.isHighlight).length;
 
+    const bankTopicCards = Object.keys(BANK_TOPICS)
+      .map((t) => {
+        const qs = BANK_QS.filter((q) => q.topic === t);
+        if (!qs.length) return "";
+        const solved = qs.filter((q) => state.progress.correctIds.includes(q.id)).length;
+        const pct = Math.round((solved / qs.length) * 100);
+        return `
+          <article class="module-card">
+            <div>
+              <div class="module-card-top">
+                <span class="badge badge-warning">🏫 Ngân hàng đề</span>
+                <span class="badge badge-neutral">${pct}% câu đúng</span>
+              </div>
+              <h3>${esc(BANK_TOPICS[t])}</h3>
+              <p class="module-card-meta">${qs.length} câu trắc nghiệm từ đề kiểm tra</p>
+            </div>
+            <div>
+              <div class="progress-track" style="margin-bottom: 12px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+              <div class="module-card-actions">
+                <button class="btn btn-sm btn-primary" data-action="bank-practice" data-topic="${esc(t)}">💡 Luyện tập</button>
+                <button class="btn btn-sm btn-outline" data-action="bank-exam" data-topic="${esc(t)}">⏱️ Thi 20 câu</button>
+              </div>
+            </div>
+          </article>`;
+      })
+      .join("");
+
+    const bankSetButtons = Object.keys(BANK.sets || {})
+      .map((sk) => {
+        const s = BANK.sets[sk];
+        if (!s || !s.ids || s.ids.length < 5) return "";
+        return `<button class="btn btn-sm btn-outline" data-action="bank-set" data-set="${esc(sk)}">📄 ${esc(s.label)} (${s.ids.length} câu)</button>`;
+      })
+      .join("");
+
+    const bankSectionHtml = BANK_QS.length
+      ? `
+      <div class="section-heading">
+        <h2>🏫 Ngân hàng đề kiểm tra (${BANK_QS.length} câu)</h2>
+        <button class="btn btn-sm btn-primary" id="qa-bank-mock">⏱️ Thi thử 40 câu (45 phút)</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-light); margin:-6px 0 12px;">Gồm đề Cột 1, Cột 2, đề mã 462 và bộ tổng hợp SHTT–Generic. Đáp án theo tài liệu gốc, đã được rà soát; câu nào tài liệu ghi không thống nhất sẽ có dòng ⚠️ Lưu ý.</p>
+      ${bankSetButtons ? `<div class="option-pills" style="margin-bottom: 14px;">${bankSetButtons}</div>` : ""}
+      <div class="curriculum-grid" style="margin-bottom: 8px;">${bankTopicCards}</div>
+    `
+      : "";
+
     const moduleCardsHtml = LESSONS.map((lesson) => {
       const qs = QUESTIONS.filter((q) => q.lessonId === lesson.id);
       const solved = qs.filter((q) => state.progress.correctIds.includes(q.id)).length;
@@ -249,7 +335,7 @@
         <div class="hero-copy">
           <span class="hero-kicker">Giáo trình Sở hữu trí tuệ · 51 trang ảnh (tr. 18–68)</span>
           <h1>Học bài &amp; Thi Trắc nghiệm Luật Sở hữu Trí tuệ</h1>
-          <p>Tổng hợp đầy đủ <strong>Bài 2: Quyền sở hữu trí tuệ</strong> và <strong>Bài 3: Luật SHTT</strong> từ 51 ảnh trang sách trong thư mục <code>im/</code>, kèm đối chiếu trang sách gốc phóng to và ngân hàng ${QUESTIONS.length} câu hỏi bám sát phần đánh dấu trên sách.</p>
+          <p>Tổng hợp đầy đủ <strong>Bài 2 &amp; Bài 3</strong> từ 51 trang sách gốc (kèm đối chiếu ảnh phóng to) và ngân hàng <strong>${ALL_QS.length} câu hỏi</strong> (${QUESTIONS.length} câu giáo trình + ${BANK_QS.length} câu từ các đề kiểm tra Cột 1, Cột 2 &amp; bộ tổng hợp SHTT–Generic).</p>
         </div>
         <div class="hero-stats">
           <div class="hero-stat-box">
@@ -257,7 +343,7 @@
             <div class="hero-stat-lbl">Chuyên đề đã học</div>
           </div>
           <div class="hero-stat-box">
-            <div class="hero-stat-val">${masteredQCount}/${QUESTIONS.length}</div>
+            <div class="hero-stat-val">${masteredQCount}/${ALL_QS.length}</div>
             <div class="hero-stat-lbl">Câu đã trả lời đúng</div>
           </div>
           <div class="hero-stat-box">
@@ -296,6 +382,8 @@
           <p>Tra cứu nhanh 20 năm, 42/36 tháng, 19 tháng, 18/9/7/6 tháng và bảng so sánh Tác giả – SHCN.</p>
         </button>
       </div>
+
+      ${bankSectionHtml}
 
       <div class="section-heading">
         <h2>Lộ trình 8 Chuyên đề (Trang 18–68)</h2>
@@ -360,6 +448,33 @@
     });
 
     document.getElementById("qa-open-gallery").addEventListener("click", () => setView("gallery"));
+
+    const bankMock = document.getElementById("qa-bank-mock");
+    if (bankMock) {
+      bankMock.addEventListener("click", () => {
+        startQuickQuiz({ mode: "exam", source: "bank", count: 40, minutes: 45, title: "Thi thử ngân hàng đề (40 câu)" });
+      });
+    }
+    container.querySelectorAll("[data-action='bank-practice']").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.topic;
+        startQuickQuiz({ mode: "practice", source: "bank", bankTopics: [t], count: 30, title: "Luyện tập: " + (BANK_TOPICS[t] || t) });
+      })
+    );
+    container.querySelectorAll("[data-action='bank-set']").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const sk = btn.dataset.set;
+        const s = (BANK.sets || {})[sk];
+        if (!s || !s.ids.length) return;
+        startQuickQuiz({ mode: "practice", source: "ids", ids: s.ids, count: s.ids.length, title: s.label });
+      })
+    );
+    container.querySelectorAll("[data-action='bank-exam']").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.topic;
+        startQuickQuiz({ mode: "exam", source: "bank", bankTopics: [t], count: 20, minutes: 25, title: "Thi 20 câu: " + (BANK_TOPICS[t] || t) });
+      })
+    );
 
     document.getElementById("btn-reset-progress").addEventListener("click", () => {
       if (window.confirm("Bạn có chắc muốn xóa toàn bộ tiến độ đã lưu (bài đã học, thẻ nhớ, câu sai, lịch sử thi)?")) {
@@ -900,7 +1015,10 @@
 
   // ==================== QUIZ & EXAM ENGINE ====================
   function getFilteredPool(cfg) {
-    return QUESTIONS.filter((q) => {
+    return ALL_QS.filter((q) => {
+      if (cfg.source === "book") return q.kind !== "bank";
+      if (cfg.source === "bank") return q.kind === "bank" && (cfg.bankTopics || []).includes(q.topic);
+      if (cfg.source === "ids") return (cfg.ids || []).includes(q.id);
       if (cfg.source === "lessons") return cfg.selectedLessons.includes(q.lessonId);
       if (cfg.source === "highlight") return q.isHighlight;
       if (cfg.source === "timeline") return q.type === "timeline";
@@ -932,23 +1050,7 @@
     const limit = cfg.count >= pool.length ? pool.length : cfg.count;
     pool = pool.slice(0, limit);
 
-    const items = pool.map((q) => {
-      const indexedOpts = q.options.map((text, idx) => ({ text, isRight: idx === q.answer }));
-      const finalOpts = cfg.shuffleOptions ? shuffleArray(indexedOpts) : indexedOpts;
-      return {
-        id: q.id,
-        lessonId: q.lessonId,
-        page: q.page,
-        type: q.type,
-        isHighlight: q.isHighlight,
-        question: q.question,
-        options: finalOpts.map((o) => o.text),
-        answer: finalOpts.findIndex((o) => o.isRight),
-        explanation: q.explanation,
-        selected: null,
-        locked: false
-      };
-    });
+    const items = pool.map((q) => toSessionItem(q, cfg.shuffleOptions));
 
     state.quiz.session = {
       title: customTitle || (cfg.mode === "exam" ? `Thi thử (${items.length} câu)` : `Luyện tập (${items.length} câu)`),
@@ -986,12 +1088,15 @@
       mode: overrides.mode || "practice",
       source: overrides.source || "all",
       selectedLessons: overrides.selectedLessons || LESSONS.map((l) => l.id),
+      bankTopics: overrides.bankTopics || Object.keys(BANK_TOPICS),
+      ids: overrides.ids || [],
       count: overrides.count || 20,
       minutes: overrides.minutes || 30,
       page: overrides.page || null
     });
-    setView("quiz");
+    // Bắt đầu phiên trước rồi mới chuyển màn hình, để màn thiết lập không ghi đè nguồn câu hỏi (vd: theo trang)
     startQuizSession(overrides.title);
+    setView("quiz");
   }
 
   function recordQuestionResult(qId, isCorrect) {
@@ -1047,11 +1152,18 @@
 
   function renderQuizSetup(container) {
     const cfg = state.quiz.config;
+    // Nguồn "page" chỉ dùng cho bài làm nhanh theo trang; màn thiết lập không có lựa chọn này
+    if (cfg.source === "page" || cfg.source === "ids") cfg.source = "all";
+    if ((cfg.source === "wrong" && !state.progress.wrongIds.length) || (cfg.source === "flagged" && !state.progress.flaggedIds.length)) {
+        cfg.source = "all";
+    }
     const pool = getFilteredPool(cfg);
     const maxCount = pool.length;
 
     const sourceOptions = [
-      { id: "all", label: `Tất cả câu hỏi (${QUESTIONS.length})` },
+      { id: "all", label: `Tất cả câu hỏi (${ALL_QS.length})` },
+      { id: "book", label: `📖 Câu hỏi theo giáo trình tr.18–68 (${QUESTIONS.length})` },
+      ...(BANK_QS.length ? [{ id: "bank", label: `🏫 Ngân hàng đề kiểm tra (${BANK_QS.length})` }] : []),
       { id: "highlight", label: `🖍️ Trọng tâm đánh dấu trên sách (${QUESTIONS.filter((q) => q.isHighlight).length})` },
       { id: "timeline", label: `⏱️ Mốc thời hạn & Con số (${QUESTIONS.filter((q) => q.type === "timeline").length})` },
       { id: "case", label: `📌 Tình huống thực tế (${QUESTIONS.filter((q) => q.type === "case").length})` },
@@ -1064,7 +1176,7 @@
     container.innerHTML = `
       <div style="margin-bottom:18px;">
         <h2 style="font-size:1.3rem;">Kiểm tra Trắc nghiệm &amp; Thi thử</h2>
-        <p style="font-size:0.88rem; color:var(--text-light);">Ngân hàng ${QUESTIONS.length} câu hỏi chuẩn hóa từ 51 trang ảnh giáo trình (tr. 18–68), mỗi câu đều gắn trang sách trích dẫn.</p>
+        <p style="font-size:0.88rem; color:var(--text-light);">${QUESTIONS.length} câu hỏi bám theo 51 trang giáo trình (có trang sách trích dẫn)${BANK_QS.length ? ` và ${BANK_QS.length} câu từ ngân hàng đề kiểm tra (Cột 1, Cột 2, đề 462 và bộ tổng hợp SHTT–Generic)` : ""}.</p>
       </div>
 
       <div class="quiz-setup-grid">
@@ -1092,6 +1204,35 @@
                 .join("")}
             </div>
           </div>
+
+          ${
+            cfg.source === "bank"
+              ? `
+            <div class="setup-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3 style="margin:0;">Chọn chủ đề trong ngân hàng đề</h3>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-sm btn-ghost" id="btn-sel-all-topics">Chọn tất cả</button>
+                  <button class="btn btn-sm btn-ghost" id="btn-clear-topics">Bỏ chọn</button>
+                </div>
+              </div>
+              <div class="lesson-checkbox-grid">
+                ${Object.keys(BANK_TOPICS)
+                  .map((t) => {
+                    const cnt = BANK_QS.filter((q) => q.topic === t).length;
+                    if (!cnt) return "";
+                    return `
+                    <label class="check-tile">
+                      <input type="checkbox" class="topic-chk" value="${esc(t)}" ${cfg.bankTopics.includes(t) ? "checked" : ""} />
+                      <span>${esc(BANK_TOPICS[t])} <em style="color:var(--text-light);">(${cnt})</em></span>
+                    </label>`;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `
+              : ""
+          }
 
           ${
             cfg.source === "lessons"
@@ -1226,6 +1367,26 @@
         renderQuiz();
       })
     );
+    container.querySelectorAll(".topic-chk").forEach((chk) =>
+      chk.addEventListener("change", () => {
+        cfg.bankTopics = Array.from(container.querySelectorAll(".topic-chk:checked")).map((c) => c.value);
+        renderQuiz();
+      })
+    );
+    const selTopics = document.getElementById("btn-sel-all-topics");
+    if (selTopics) {
+      selTopics.addEventListener("click", () => {
+        cfg.bankTopics = Object.keys(BANK_TOPICS);
+        renderQuiz();
+      });
+    }
+    const clrTopics = document.getElementById("btn-clear-topics");
+    if (clrTopics) {
+      clrTopics.addEventListener("click", () => {
+        cfg.bankTopics = [];
+        renderQuiz();
+      });
+    }
 
     const selAll = document.getElementById("btn-sel-all-lessons");
     if (selAll) {
@@ -1267,10 +1428,10 @@
     }
 
     const q = sess.items[sess.currentIndex];
-    const lesson = LESSON_MAP.get(q.lessonId);
     const isFlagged = state.progress.flaggedIds.includes(q.id);
     const answeredCount = sess.items.filter((i) => i.selected !== null).length;
-    const letters = ["A", "B", "C", "D"];
+    const letters = LETTERS;
+    const showRef = sess.showRefImage && !!q.page;
 
     const optionsHtml = q.options
       .map((optText, idx) => {
@@ -1296,14 +1457,15 @@
       <div class="explanation-box ${q.selected === q.answer ? "exp-correct" : "exp-wrong"}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
           <strong>${q.selected === q.answer ? "✓ Chính xác!" : "✕ Chưa chính xác — Đáp án đúng là " + letters[q.answer]}</strong>
-          <button class="page-chip" id="quiz-open-source-page">📷 Xem trang sách gốc (Trang ${q.page})</button>
+          ${q.page ? `<button class="page-chip" id="quiz-open-source-page">📷 Xem trang sách gốc (Trang ${q.page})</button>` : ""}
         </div>
         <p style="font-size:0.9rem;">${esc(q.explanation)}</p>
+        ${q.doubt ? `<p style="font-size:0.84rem; margin-top:8px; color:var(--warning);">⚠️ Lưu ý: ${esc(q.doubt)}</p>` : ""}
       </div>
     `
         : "";
 
-    const refImagePane = sess.showRefImage
+    const refImagePane = showRef
       ? `
       <aside class="quiz-ref-pane">
         <div class="image-pane-header">
@@ -1333,7 +1495,7 @@
       .join("");
 
     container.innerHTML = `
-      <div class="quiz-active-layout ${sess.showRefImage ? "with-ref-image" : ""}">
+      <div class="quiz-active-layout ${showRef ? "with-ref-image" : ""}">
         <div class="quiz-topbar">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <button class="btn btn-sm btn-ghost" id="btn-quit-quiz">← Thoát</button>
@@ -1356,9 +1518,9 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="badge badge-primary">Câu ${sess.currentIndex + 1} / ${sess.items.length}</span>
-              <span class="badge badge-neutral">${esc(lesson ? lesson.unit + ": " + lesson.title : "")}</span>
+              <span class="badge badge-neutral">${esc(qGroupLabel(q))}</span>
               ${q.isHighlight ? `<span class="badge badge-highlight">🖍️ Trọng tâm sách</span>` : ""}
-              ${sess.mode === "practice" ? `<span class="badge badge-neutral">Trang ${q.page}</span>` : ""}
+              ${sess.mode === "practice" && q.page ? `<span class="badge badge-neutral">Trang ${q.page}</span>` : ""}
             </div>
             <button class="btn btn-sm ${isFlagged ? "btn-danger-soft" : "btn-outline"}" id="btn-flag-q">
               ${isFlagged ? "★ Đã gắn sao" : "☆ Gắn sao (F)"}
@@ -1489,24 +1651,26 @@
     const wrongItems = sess.items.filter((i) => i.selected !== i.answer);
     const score10 = total ? (correctCount / total) * 10 : 0;
     const pct = total ? Math.round((correctCount / total) * 100) : 0;
-    const letters = ["A", "B", "C", "D"];
+    const letters = LETTERS;
 
     const byLesson = new Map();
+    const groupLabels = new Map();
     sess.items.forEach((item) => {
-      if (!byLesson.has(item.lessonId)) byLesson.set(item.lessonId, { total: 0, right: 0 });
-      const st = byLesson.get(item.lessonId);
+      const gk = qGroupKey(item);
+      if (!byLesson.has(gk)) byLesson.set(gk, { total: 0, right: 0 });
+      groupLabels.set(gk, qGroupLabel(item));
+      const st = byLesson.get(gk);
       st.total++;
       if (item.selected === item.answer) st.right++;
     });
 
     const breakdownHtml = Array.from(byLesson.entries())
       .map(([lid, st]) => {
-        const l = LESSON_MAP.get(lid);
         const lp = Math.round((st.right / st.total) * 100);
         return `
           <div style="margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;">
-              <span><strong>${esc(l ? l.unit : "")}:</strong> ${esc(l ? l.title : lid)}</span>
+            <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px; gap:8px;">
+              <span>${esc(groupLabels.get(lid) || lid)}</span>
               <span><strong>${st.right}/${st.total}</strong> (${lp}%)</span>
             </div>
             <div class="progress-track">
@@ -1533,9 +1697,9 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <span class="badge ${ok ? "badge-success" : "badge-danger"}">Câu ${idx + 1}: ${ok ? "Đúng" : item.selected === null ? "Chưa chọn" : "Sai"}</span>
-              <span class="badge badge-neutral">Trang ${item.page}</span>
+              ${item.page ? `<span class="badge badge-neutral">Trang ${item.page}</span>` : `<span class="badge badge-neutral">${esc(qGroupLabel(item))}</span>`}
             </div>
-            <button class="page-chip" data-open-page="${item.page}">📷 Mở ảnh Trang ${item.page}</button>
+            ${item.page ? `<button class="page-chip" data-open-page="${item.page}">📷 Mở ảnh Trang ${item.page}</button>` : ""}
           </div>
           <p style="font-weight:700; margin-bottom:10px;">${esc(item.question)}</p>
           <div style="display:flex; flex-direction:column; gap:5px; font-size:0.88rem; margin-bottom:10px;">
@@ -1552,6 +1716,7 @@
           </div>
           <div style="font-size:0.86rem; color:var(--text-muted); background:var(--surface-alt); padding:10px 12px; border-radius:6px;">
             <strong>Giải thích:</strong> ${esc(item.explanation)}
+            ${item.doubt ? `<div style="margin-top:6px; color:var(--warning);">⚠️ Lưu ý: ${esc(item.doubt)}</div>` : ""}
           </div>
         </article>
       `;
@@ -1604,19 +1769,7 @@
           title: `Làm lại ${retryPool.length} câu sai`,
           mode: "practice",
           showRefImage: false,
-          items: retryPool.map((q) => ({
-            id: q.id,
-            lessonId: q.lessonId,
-            page: q.page,
-            type: q.type,
-            isHighlight: q.isHighlight,
-            question: q.question,
-            options: q.options.slice(),
-            answer: q.answer,
-            explanation: q.explanation,
-            selected: null,
-            locked: false
-          })),
+          items: retryPool.map((q) => toSessionItem(q, false)),
           currentIndex: 0,
           startedAt: Date.now(),
           remainingSec: 0,
@@ -1698,7 +1851,7 @@
             type="search"
             id="gallery-search-input"
             value="${esc(state.gallery.search)}"
-            placeholder="Lọc theo từ khóa hoặc số trang..."
+            placeholder="Lọc từ khóa, số trang..."
             style="padding:7px 12px; border:1px solid var(--border-strong); border-radius:8px; min-width:220px;"
           />
         </div>
@@ -1921,11 +2074,11 @@
         }
       });
 
-      QUESTIONS.forEach((q) => {
-        if (q.question.toLowerCase().includes(raw) || q.explanation.toLowerCase().includes(raw)) {
+      ALL_QS.forEach((q) => {
+        if (q.question.toLowerCase().includes(raw) || (q.explanation || "").toLowerCase().includes(raw) || q.options.some((o) => o.toLowerCase().includes(raw))) {
           hits.push({
             kind: "question",
-            badge: `❓ Trắc nghiệm · Tr. ${q.page}`,
+            badge: q.page ? `❓ Trắc nghiệm · Tr. ${q.page}` : `🏫 Ngân hàng đề · ${BANK_TOPICS[q.topic] || ""}`,
             title: q.question,
             text: q.explanation,
             qId: q.id,
@@ -1934,7 +2087,7 @@
         }
       });
 
-      const top = hits.slice(0, 10);
+      const top = hits.slice(0, 12);
       if (!top.length) {
         dropdown.innerHTML = `<div style="padding:10px; font-size:0.85rem; color:var(--text-light);">Không tìm thấy kết quả cho "${esc(raw)}".</div>`;
       } else {
@@ -1952,15 +2105,16 @@
           el.addEventListener("click", () => {
             const h = top[i];
             dropdown.classList.add("hidden");
+            input.blur();
             if (h.kind === "page") {
               openModal(h.page);
             } else {
               startQuickQuiz({
                 mode: "practice",
-                source: "page",
-                page: h.page,
-                count: 20,
-                title: `Câu hỏi Trang ${h.page}`
+                source: "ids",
+                ids: [h.qId],
+                count: 1,
+                title: "Câu hỏi tìm được"
               });
             }
           });

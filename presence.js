@@ -98,7 +98,11 @@
       .pr-input:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
       .pr-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
       .pr-err { color: #dc2626; font-size: 0.8rem; margin-top: 6px; min-height: 1em; }
-      @media (max-width: 680px) { .pr-widget { right: 12px; bottom: 12px; } }
+      @media (max-width: 680px) {
+        .pr-widget { right: 10px; bottom: 10px; }
+        .pr-pill { padding: 7px 11px; font-size: 0.78rem; opacity: 0.92; }
+        .pr-pill .pr-long { display: none; }
+      }
     `;
     const style = document.createElement("style");
     style.textContent = css;
@@ -159,8 +163,8 @@
     const list = onlineList();
     const count = list.length;
     pill.classList.toggle("pr-off", !connected);
-    pill.querySelector(".pr-label").textContent = connected
-      ? count + " người đang online"
+    pill.querySelector(".pr-label").innerHTML = connected
+      ? count + '<span class="pr-long"> người</span> đang online'
       : "Đang kết nối...";
 
     panel.hidden = !panelOpen;

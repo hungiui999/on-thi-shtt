@@ -163,9 +163,9 @@ window.PAGES_DATA = [
     unit: "Bài 2",
     title: "2.4 Hành vi xâm phạm quyền tác giả (Điều 28)",
     hasAnnotations: true,
-    annotationType: "pen",
+    annotationType: "blue",
     annotations: [
-      "Ngoặc vuông mực tối quanh 3 nhóm hành vi xâm phạm: (1) Xâm phạm quyền nhân thân không gắn với tài sản; (2) Xâm phạm quyền nhân thân gắn với tài sản; (3) Xâm phạm quyền tài sản."
+      "Ngoặc vuông bút xanh quanh 3 nhóm hành vi xâm phạm: (1) Xâm phạm quyền nhân thân không gắn với tài sản; (2) Xâm phạm quyền nhân thân gắn với tài sản; (3) Xâm phạm quyền tài sản."
     ],
     summary: "Đồng tác giả + mốc 24h ngày 31/12; Piracy; 3 nhóm hành vi xâm phạm (Điều 28); hành vi MUA sản phẩm sao chép lậu cũng bị coi là xâm phạm."
   },
@@ -256,9 +256,9 @@ window.PAGES_DATA = [
     unit: "Bài 3",
     title: "1.4 Giải thích từ ngữ (Phần 1)",
     hasAnnotations: true,
-    annotationType: "pen",
+    annotationType: "blue",
     annotations: [
-      "Ngoặc vuông bút tối/chì bao quanh định nghĩa 'Sáng chế': giải pháp kỹ thuật dưới dạng sản phẩm hoặc quy trình nhằm giải quyết một vấn đề xác định bằng việc ứng dụng các quy luật tự nhiên."
+      "Ngoặc vuông bút xanh bao quanh định nghĩa 'Sáng chế': giải pháp kỹ thuật dưới dạng sản phẩm hoặc quy trình nhằm giải quyết một vấn đề xác định bằng việc ứng dụng các quy luật tự nhiên."
     ],
     summary: "Định nghĩa chính thức: Quyền SHTT, Quyền tác giả, Quyền liên quan, Quyền SHCN, Quyền giống cây trồng, Chủ thể quyền SHTT, Sáng chế, Kiểu dáng công nghiệp, Nhãn hiệu, Nhãn hiệu tập thể, Nhãn hiệu chứng nhận."
   },
@@ -330,10 +330,10 @@ window.PAGES_DATA = [
     unit: "Bài 3",
     title: "3.1.3 Tính mới, 3.1.4 Trình độ sáng tạo & 3.1.5 Áp dụng công nghiệp",
     hasAnnotations: true,
-    annotationType: "pen",
+    annotationType: "blue",
     annotations: [
-      "Gạch chân mực tối tại 3.1.4: 'không thể được tạo ra một cách dễ dàng đối với người có hiểu biết trung bình về lĩnh vực kỹ thuật tương ứng.'",
-      "Ngoặc vuông bút xanh đen tại 3.1.5: '[sản xuất hàng loạt sản phẩm hoặc áp dụng lặp đi lặp lại quy trình là nội dung của sáng chế và thu được kết quả ổn định.]'"
+      "Gạch chân bút xanh tại 3.1.4: 'không thể được tạo ra một cách dễ dàng đối với người có hiểu biết trung bình về lĩnh vực kỹ thuật tương ứng.'",
+      "Ngoặc vuông bút xanh tại 3.1.5: '[sản xuất hàng loạt sản phẩm hoặc áp dụng lặp đi lặp lại quy trình là nội dung của sáng chế và thu được kết quả ổn định.]'"
     ],
     summary: "Tính mới (chưa bộc lộ công khai; ngoại lệ 6 tháng khi công bố không phép/triển lãm); Trình độ sáng tạo; Khả năng áp dụng công nghiệp của sáng chế."
   },
@@ -345,9 +345,9 @@ window.PAGES_DATA = [
     unit: "Bài 3",
     title: "3.2 Điều kiện bảo hộ Kiểu dáng công nghiệp (3.2.1 – 3.2.3)",
     hasAnnotations: true,
-    annotationType: "pen",
+    annotationType: "blue",
     annotations: [
-      "Gạch chân mực tối tại 3.2.3: 'có tính mới'."
+      "Gạch chân bút xanh tại 3.2.3: 'có tính mới'."
     ],
     summary: "3 điều kiện KDCN; 3 đối tượng không bảo hộ KDCN (do đặc tính kỹ thuật bắt buộc, công trình xây dựng dân dụng/CN, không nhìn thấy khi sử dụng); Khái niệm tính mới & khác biệt đáng kể."
   },
@@ -359,9 +359,9 @@ window.PAGES_DATA = [
     unit: "Bài 3",
     title: "Ngoại lệ KDCN, Tính sáng tạo, Áp dụng CN & Mở đầu TKBT (3.3.1)",
     hasAnnotations: true,
-    annotationType: "pen",
+    annotationType: "blue",
     annotations: [
-      "Gạch chân mực tối tại 3.2.4: 'có tính sáng tạo'. (Lưu ý: số trang 46 ở mép dưới bị che/cắt nhẹ trên ảnh gốc)."
+      "Gạch chân bút xanh tại 3.2.4: 'có tính sáng tạo'. (Lưu ý: số trang 46 ở mép dưới bị che/cắt nhẹ trên ảnh gốc)."
     ],
     summary: "Ngoại lệ không mất tính mới của KDCN trong 6 tháng (kể cả báo cáo khoa học); Tính sáng tạo & áp dụng công nghiệp của KDCN; Điều kiện chung Thiết kế bố trí (nguyên gốc + mới thương mại)."
   },
@@ -385,9 +385,9 @@ window.PAGES_DATA = [
     unit: "Bài 3",
     title: "3.4 Điều kiện bảo hộ Nhãn hiệu (3.4.1 – 3.4.3)",
     hasAnnotations: true,
-    annotationType: "pen",
+    annotationType: "blue",
     annotations: [
-      "Gạch chân mực tối tại 3.4.3: 'dễ nhận biết,' và 'dễ ghi nhớ'."
+      "Gạch chân bút xanh tại 3.4.3: 'dễ nhận biết,' và 'dễ ghi nhớ'."
     ],
     summary: "Điều kiện chung nhãn hiệu (nhìn thấy được hoặc âm thanh đồ họa + phân biệt); 5 dấu hiệu không được bảo hộ (quốc kỳ/quốc huy, cơ quan NN/tổ chức QT, lãnh tụ/danh nhân, dấu kiểm tra/bảo hành, lừa dối)."
   },
@@ -399,9 +399,9 @@ window.PAGES_DATA = [
     unit: "Bài 3",
     title: "3.4.3 Các trường hợp nhãn hiệu không có khả năng phân biệt (a–h)",
     hasAnnotations: true,
-    annotationType: "pen",
+    annotationType: "blue",
     annotations: [
-      "Gạch chân mực tối tại điểm g): 'Dấu hiệu trùng hoặc tương tự đến mức gây nhầm lẫn với'."
+      "Gạch chân bút xanh tại điểm g): 'Dấu hiệu trùng hoặc tương tự đến mức gây nhầm lẫn với'."
     ],
     summary: "Các trường hợp (a–h) nhãn hiệu bị coi không có khả năng phân biệt: hình/chữ đơn giản, tên thông thường, mô tả đặc tính/hình thức pháp lý/nguồn gốc địa lý, trùng với đơn sớm hơn hoặc nhãn hiệu dùng rộng rãi."
   },
@@ -427,8 +427,8 @@ window.PAGES_DATA = [
     hasAnnotations: true,
     annotationType: "blue",
     annotations: [
-      "Ngoặc vuông bút mực xanh/đen tại 3.5.1: điều kiện phân biệt chủ thể kinh doanh trong cùng lĩnh vực và khu vực kinh doanh.",
-      "Ngoặc vuông bút mực xanh/đen tại 3.5.2: tên cơ quan nhà nước, tổ chức chính trị/xã hội hoặc chủ thể không liên quan kinh doanh không được bảo hộ."
+      "Ngoặc vuông bút xanh tại 3.5.1: điều kiện phân biệt chủ thể kinh doanh trong cùng lĩnh vực và khu vực kinh doanh.",
+      "Ngoặc vuông bút xanh tại 3.5.2: tên cơ quan nhà nước, tổ chức chính trị/xã hội hoặc chủ thể không liên quan kinh doanh không được bảo hộ."
     ],
     summary: "7 tiêu chí còn lại của nhãn hiệu nổi tiếng; Điều kiện chung, đối tượng loại trừ và 3 điều kiện phân biệt của Tên thương mại."
   },

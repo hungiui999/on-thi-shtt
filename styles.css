@@ -246,7 +246,7 @@ button, input, select {
 .app-main {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 24px 20px 56px;
+  padding: 24px 20px 96px; /* chừa chỗ cho nút "đang online" cố định ở góc dưới */
 }
 
 .view {
@@ -1668,11 +1668,42 @@ button, input, select {
 }
 
 @media (max-width: 680px) {
+  /* Header gọn trên điện thoại: không dính đầu trang, menu cuộn ngang 1 hàng */
+  .app-header {
+    position: static;
+  }
   .header-inner {
-    padding: 10px 14px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand-subtitle {
+    display: none;
+  }
+  .main-nav {
+    order: 3;
+    width: 100%;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 0.82rem;
   }
   .header-right {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+  .app-main {
+    padding: 16px 12px 96px;
   }
   .hero-banner {
     padding: 20px;
@@ -1686,4 +1717,36 @@ button, input, select {
   .fc-front .fc-face-body {
     font-size: 1.06rem;
   }
+  /* Lightbox trên điện thoại: cuộn chung 1 khung, nhãn trang không xuống dòng */
+  .modal {
+    padding: 0;
+  }
+  .modal-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    overflow-y: auto;
+  }
+  .modal-body {
+    flex: none;
+    display: block;
+  }
+  .modal-canvas {
+    max-height: 70dvh;
+    padding: 10px;
+  }
+  .modal-sidebar {
+    max-height: none;
+    overflow: visible;
+  }
+  .modal-toolbar {
+    padding: 10px 12px;
+  }
+  .modal-title-group h3 {
+    display: none;
+  }
+}
+
+#modal-page-badge {
+  white-space: nowrap;
 }

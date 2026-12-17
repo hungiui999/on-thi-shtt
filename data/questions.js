@@ -1053,7 +1053,7 @@ window.QUESTIONS_DATA = [
       "Mang lại doanh thu ít nhất 1 tỷ đồng mỗi năm"
     ],
     "answer": 0,
-    "explanation": "Trang 44 (gạch chân bút mực): sáng chế đó là một bước tiến sáng tạo, 'không thể được tạo ra một cách dễ dàng đối với người có hiểu biết trung bình về lĩnh vực kỹ thuật tương ứng'."
+    "explanation": "Trang 44 (gạch chân bút xanh): sáng chế đó là một bước tiến sáng tạo, 'không thể được tạo ra một cách dễ dàng đối với người có hiểu biết trung bình về lĩnh vực kỹ thuật tương ứng'."
   },
   {
     "id": "q067",
@@ -1069,7 +1069,7 @@ window.QUESTIONS_DATA = [
       "Chế tạo, sản xuất hàng loạt sản phẩm hoặc áp dụng lặp đi lặp lại quy trình là nội dung của sáng chế và thu được kết quả ổn định"
     ],
     "answer": 3,
-    "explanation": "Trang 44 (ngoặc vuông bút mực): nếu có thể thực hiện được việc chế tạo, '[sản xuất hàng loạt sản phẩm hoặc áp dụng lặp đi lặp lại quy trình là nội dung của sáng chế và thu được kết quả ổn định.]'"
+    "explanation": "Trang 44 (ngoặc vuông bút xanh): nếu có thể thực hiện được việc chế tạo, '[sản xuất hàng loạt sản phẩm hoặc áp dụng lặp đi lặp lại quy trình là nội dung của sáng chế và thu được kết quả ổn định.]'"
   },
   {
     "id": "q068",
@@ -1213,7 +1213,7 @@ window.QUESTIONS_DATA = [
       "Mô tả chính xác công dụng, chất lượng sản phẩm"
     ],
     "answer": 2,
-    "explanation": "Trang 48 (gạch chân bút mực): Nhãn hiệu có khả năng phân biệt nếu tạo thành từ một hoặc một số yếu tố 'dễ nhận biết, dễ ghi nhớ' (hoặc tổng thể dễ nhận biết, dễ ghi nhớ) và không thuộc trường hợp loại trừ."
+    "explanation": "Trang 48 (gạch chân bút xanh): Nhãn hiệu có khả năng phân biệt nếu tạo thành từ một hoặc một số yếu tố 'dễ nhận biết, dễ ghi nhớ' (hoặc tổng thể dễ nhận biết, dễ ghi nhớ) và không thuộc trường hợp loại trừ."
   },
   {
     "id": "q077",

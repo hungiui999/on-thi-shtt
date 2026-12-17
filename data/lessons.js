@@ -251,12 +251,12 @@ window.LESSONS_DATA = [
         blocks: [
           {
             type: "annotation",
-            color: "pen",
-            title: "Đánh dấu ngoặc vuông trên sách (tr. 31) — 3 nhóm hành vi xâm phạm (Điều 28)",
+            color: "blue",
+            title: "Đánh dấu ngoặc vuông bút xanh trên sách (tr. 31) — 3 nhóm hành vi xâm phạm (Điều 28)",
             items: [
               "[1] Xâm phạm quyền nhân thân không gắn với tài sản: chiếm đoạt quyền tác giả; mạo danh tác giả; sửa chữa, cắt xén, xuyên tạc tác phẩm gây phương hại danh dự, uy tín tác giả.",
               "[2] Xâm phạm quyền nhân thân gắn với tài sản: công bố, phân phối tác phẩm không được phép của tác giả / của đồng tác giả.",
-              "[3] Xâm phạm quyền tài sản: sao chép, làm tác phẩm phái sinh, xuất bản, sử dụng, xuất/nhập khẩu, phân phối bản sao, giả mạo chữ ký, cho thuê hoặc không trả nhuận bút/thù lao."
+              "[3] Xâm phạm quyền tài sản (trừ trường hợp pháp luật cho phép): sao chép, làm tác phẩm phái sinh, xuất bản, sử dụng, xuất/nhập khẩu, phân phối bản sao tác phẩm mà KHÔNG được phép của tác giả/chủ sở hữu; làm và bán tác phẩm giả mạo chữ ký tác giả; không trả nhuận bút, thù lao, quyền lợi vật chất khác; cho thuê tác phẩm mà KHÔNG trả nhuận bút, thù lao."
             ]
           },
           {
@@ -401,8 +401,8 @@ window.LESSONS_DATA = [
         blocks: [
           {
             type: "annotation",
-            color: "pen",
-            title: "Định nghĩa được đánh dấu ngoặc vuông trên sách (tr. 38)",
+            color: "blue",
+            title: "Định nghĩa được đánh dấu ngoặc vuông bút xanh trên sách (tr. 38)",
             items: [
               "Sáng chế: là giải pháp kỹ thuật dưới dạng sản phẩm hoặc quy trình nhằm giải quyết một vấn đề xác định bằng việc ứng dụng các quy luật tự nhiên."
             ]
@@ -577,12 +577,18 @@ window.LESSONS_DATA = [
             ]
           },
           {
-            type: "annotation",
-            color: "pen",
-            title: "Nội dung được gạch chân & đánh dấu trên sách (tr. 44)",
+            type: "list",
+            title: "Tính mới của sáng chế (3.1.3, tr. 44)",
             items: [
-              "Tính mới (3.1.3): Chưa bị bộc lộ công khai ở trong hoặc ngoài nước trước ngày nộp đơn/ngày ưu tiên (nếu chỉ một số người có hạn biết và có nghĩa vụ giữ bí mật thì chưa coi là bộc lộ).",
-              "Ngoại lệ 6 tháng không mất tính mới: nộp đơn trong vòng 6 tháng kể từ ngày công bố khi (a) bị người khác công bố không phép; (b) do người có quyền đăng ký công bố [dưới dạng báo cáo khoa học]; (c) trưng bày tại triển lãm quốc gia VN hoặc triển lãm quốc tế chính thức.",
+              "Chưa bị bộc lộ công khai dưới hình thức sử dụng, mô tả bằng văn bản hoặc hình thức khác, ở trong hoặc ngoài nước, trước ngày nộp đơn/ngày ưu tiên. Nếu chỉ một số người có hạn được biết và có nghĩa vụ giữ bí mật thì chưa coi là bộc lộ công khai.",
+              "Ngoại lệ 6 tháng không mất tính mới: đơn nộp trong vòng 6 tháng kể từ ngày công bố khi (a) bị người khác công bố mà không được phép; (b) do chính người có quyền đăng ký công bố (sách in thiếu vế này; ở KDCN là 'dưới dạng báo cáo khoa học'); (c) được trưng bày tại triển lãm quốc gia của Việt Nam hoặc triển lãm quốc tế chính thức."
+            ]
+          },
+          {
+            type: "annotation",
+            color: "blue",
+            title: "Nội dung được đánh dấu bút xanh trên sách (tr. 44)",
+            items: [
               "Trình độ sáng tạo (3.1.4 — gạch chân): Bước tiến sáng tạo, 'không thể được tạo ra một cách dễ dàng đối với người có hiểu biết trung bình về lĩnh vực kỹ thuật tương ứng'.",
               "Khả năng áp dụng công nghiệp (3.1.5 — ngoặc vuông): Có thể chế tạo, '[sản xuất hàng loạt sản phẩm hoặc áp dụng lặp đi lặp lại quy trình là nội dung của sáng chế và thu được kết quả ổn định]'."
             ]
@@ -610,8 +616,8 @@ window.LESSONS_DATA = [
           },
           {
             type: "annotation",
-            color: "pen",
-            title: "Tính mới & Tính sáng tạo của KDCN (gạch chân trên tr. 45–46)",
+            color: "blue",
+            title: "Tính mới & Tính sáng tạo của KDCN (gạch chân bút xanh trên tr. 45–46)",
             items: [
               "Tính mới: Phải 'khác biệt đáng kể' với KDCN đã bộc lộ công khai; không coi là khác biệt đáng kể nếu chỉ khác về những đặc điểm tạo dáng không dễ nhận biết, ghi nhớ và không dùng để phân biệt tổng thể.",
               "Ngoại lệ 6 tháng (tr. 46): không mất tính mới nếu nộp đơn trong 6 tháng kể từ ngày bị người khác công bố không phép, do người có quyền ĐK công bố dưới dạng báo cáo khoa học, hoặc trưng bày tại triển lãm quốc gia/quốc tế chính thức.",
@@ -672,7 +678,7 @@ window.LESSONS_DATA = [
           },
           {
             type: "annotation",
-            color: "pen",
+            color: "blue",
             title: "Khả năng phân biệt & Các trường hợp loại trừ (a–n) (tr. 48–50)",
             items: [
               "Điều kiện chung (gạch chân tr. 48): tạo thành từ yếu tố 'dễ nhận biết, dễ ghi nhớ' (hoặc tổng thể dễ nhận biết, dễ ghi nhớ) và không thuộc các trường hợp loại trừ (a–n).",
