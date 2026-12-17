@@ -18,6 +18,8 @@
   const MAX_SKEW_MS = 90000;
   const UPDATE_CHECK_MS = 30000;
   const NAME_KEY = "webhoc_presence_name";
+  const CHAT_CACHE_KEY = "webhoc_chat_cache_v1";
+  const CHAT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
   const MAX_NAME = 30;
   const MAX_MSG = 300;
   const MAX_HISTORY = 50;
@@ -178,6 +180,7 @@
       @keyframes prPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); } 70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
 
       .pr-panel { width: min(350px, calc(100vw - 24px)); max-height: 70vh; display: flex; flex-direction: column; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 18px 42px rgba(15,23,42,0.22); overflow: hidden; }
+      .pr-panel[hidden] { display: none !important; }
       .pr-panel-inner { padding: 14px; overflow-y: auto; }
       .pr-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
       .pr-panel-head strong { font-size: 0.94rem; }
@@ -284,11 +287,52 @@
     return sum;
   }
 
+  function saveChatCache() {
+    try {
+      const obj = { savedAt: Date.now(), threads: {}, unread: {} };
+      threads.forEach((arr, k) => {
+        obj.threads[k] = arr.slice(-MAX_HISTORY);
+      });
+      unreadByThread.forEach((v, k) => {
+        if (v > 0) obj.unread[k] = v;
+      });
+      localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(obj));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function restoreChatCache() {
+    try {
+      const raw = localStorage.getItem(CHAT_CACHE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || Date.now() - (Number(data.savedAt) || 0) > CHAT_CACHE_TTL_MS) {
+        localStorage.removeItem(CHAT_CACHE_KEY);
+        return;
+      }
+      if (data.threads && typeof data.threads === "object") {
+        Object.keys(data.threads).forEach((k) => {
+          if (Array.isArray(data.threads[k])) threads.set(k, data.threads[k].slice(-MAX_HISTORY));
+        });
+      }
+      if (data.unread && typeof data.unread === "object") {
+        Object.keys(data.unread).forEach((k) => {
+          const n = Number(data.unread[k]) || 0;
+          if (n > 0) unreadByThread.set(k, n);
+        });
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
   function pushToThread(threadKey, msg) {
     if (!threads.has(threadKey)) threads.set(threadKey, []);
     const arr = threads.get(threadKey);
     arr.push(msg);
     if (arr.length > MAX_HISTORY) arr.shift();
+    saveChatCache();
   }
 
   let widget, pill, panel, toastWrap, bumpStack;
@@ -309,13 +353,20 @@
     bumpStack.className = "pr-bump-stack";
     document.body.appendChild(bumpStack);
 
-    pill.addEventListener("click", () => {
+    pill.addEventListener("click", (e) => {
+      e.stopPropagation();
       panelOpen = !panelOpen;
       if (panelOpen && activeThread) unreadByThread.set(activeThread, 0);
       render();
     });
     document.addEventListener("click", (e) => {
       if (panelOpen && !widget.contains(e.target) && !e.target.closest(".pr-bump-card")) {
+        panelOpen = false;
+        render();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panelOpen) {
         panelOpen = false;
         render();
       }
@@ -332,6 +383,7 @@
     activeThread = threadKey;
     panelOpen = true;
     unreadByThread.set(threadKey, 0);
+    saveChatCache();
     render();
     const inp = panel.querySelector(".pr-chat-input");
     if (inp) setTimeout(() => inp.focus(), 20);
@@ -435,6 +487,7 @@
         <div class="pr-chat-head">
           <button type="button" class="pr-link" id="pr-chat-back">← Danh sách</button>
           <span class="pr-chat-title">${esc(title)}</span>
+          <button type="button" class="pr-bump-close" id="pr-panel-close" aria-label="Đóng">✕</button>
         </div>
         <div class="pr-chat-msgs" id="pr-chat-scroll">
           ${
@@ -465,6 +518,11 @@
         activeThread = null;
         render();
       });
+      panel.querySelector("#pr-panel-close").addEventListener("click", (e) => {
+        e.stopPropagation();
+        panelOpen = false;
+        render();
+      });
 
       const chatInput = panel.querySelector(".pr-chat-input");
       chatInput.addEventListener("keydown", (e) => e.stopPropagation());
@@ -487,6 +545,7 @@
           <div class="pr-head-actions">
             <button class="pr-msg-btn" type="button" id="pr-open-group">📢 Chat chung${groupUnread ? ` <span class="pr-unread-badge">${groupUnread}</span>` : ""}</button>
             <button class="pr-link" type="button" id="pr-rename">✏️ Đổi tên</button>
+            <button class="pr-bump-close" type="button" id="pr-panel-close" aria-label="Đóng">✕</button>
           </div>
         </div>
         <ul class="pr-list">
@@ -516,6 +575,11 @@
     panel.querySelector("#pr-rename").addEventListener("click", (e) => {
       e.stopPropagation();
       askName(true);
+    });
+    panel.querySelector("#pr-panel-close").addEventListener("click", (e) => {
+      e.stopPropagation();
+      panelOpen = false;
+      render();
     });
     panel.querySelector("#pr-open-group").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -634,6 +698,7 @@
     const viewingThisThread = panelOpen && activeThread === threadKey;
     if (!viewingThisThread) {
       unreadByThread.set(threadKey, (unreadByThread.get(threadKey) || 0) + 1);
+      saveChatCache();
       showBumpNotification(threadKey, msg);
     } else {
       playTing();
@@ -763,6 +828,7 @@
 
   async function start() {
     cleanVersionQueryParam();
+    restoreChatCache();
     injectStyles();
     buildWidget();
     render();

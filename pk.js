@@ -16,6 +16,8 @@
   const PK_INVITE_TOPIC = ROOT + "/pk/invite";
   const ROOM_STALE_MS = 10 * 60 * 1000;
   const NAME_KEY = "webhoc_presence_name";
+  const PK_CACHE_KEY = "webhoc_pk_cache_v1";
+  const PK_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
   const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
   function esc(str) {
@@ -175,6 +177,109 @@
     }
   }
 
+  // ==================== CACHE ĐÁP ÁN PK KHI MẤT KẾT NỐI / TẢI LẠI ====================
+  function savePkCache() {
+    if (!state.room) return;
+    try {
+      const payload = {
+        savedAt: Date.now(),
+        room: {
+          roomId: state.room.roomId,
+          hostId: state.room.hostId,
+          hostName: state.room.hostName || "",
+          status: state.room.status,
+          title: state.room.title,
+          sourceId: state.room.sourceId || state.createSource,
+          sourceLabel: state.room.sourceLabel || "",
+          total: state.room.total,
+          spec: state.room.spec || [],
+          startedAt: state.room.startedAt || 0
+        },
+        play: {
+          index: state.play.index,
+          locked: state.play.locked,
+          selected: state.play.selected,
+          startedAt: state.play.startedAt,
+          finished: state.play.finished,
+          elapsedMs: state.play.elapsedMs,
+          records: state.play.records.map((r) => ({
+            id: r.item ? r.item.id : r.id,
+            selected: r.selected,
+            correct: r.correct
+          }))
+        }
+      };
+      localStorage.setItem(PK_CACHE_KEY, JSON.stringify(payload));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  function clearPkCache() {
+    try {
+      localStorage.removeItem(PK_CACHE_KEY);
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function restorePkCache() {
+    try {
+      const raw = localStorage.getItem(PK_CACHE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data || !data.room || !data.room.roomId) return false;
+      if (Date.now() - (Number(data.savedAt) || 0) > PK_CACHE_TTL_MS) {
+        clearPkCache();
+        return false;
+      }
+      const r = data.room;
+      const items = r.status === "playing" ? hydrateQuestions(r.spec) : [];
+      if (r.status === "playing" && !items.length) {
+        clearPkCache();
+        return false;
+      }
+      state.room = Object.assign({}, r, { items });
+      const p = data.play || {};
+      const byId = new Map(items.map((it) => [it.id, it]));
+      const records = (p.records || [])
+        .map((rec) => ({
+          item: byId.get(rec.id) || null,
+          selected: rec.selected,
+          correct: !!rec.correct
+        }))
+        .filter((rec) => rec.item);
+
+      state.play = {
+        index: Math.min(Number(p.index) || 0, Math.max(0, items.length - 1)),
+        locked: !!p.locked,
+        selected: typeof p.selected === "number" ? p.selected : null,
+        startedAt: Number(p.startedAt) || Date.now(),
+        finished: !!p.finished,
+        elapsedMs: Number(p.elapsedMs) || 0,
+        records
+      };
+      // Khôi phục bản ghi người chơi cục bộ ngay để bảng xếp hạng có tên mình dù chưa có mạng
+      state.players.set(state.myId, {
+        id: state.myId,
+        name: getPlayerName(),
+        joinedAt: state.play.startedAt || Date.now(),
+        answered: state.play.records.length,
+        correct: state.play.records.filter((x) => x.correct).length,
+        total: state.room.total,
+        finished: state.play.finished,
+        elapsedMs: state.play.finished ? state.play.elapsedMs : Math.max(0, Date.now() - state.play.startedAt),
+        ts: Date.now()
+      });
+      if (state.room.status === "playing" && !state.play.finished) {
+        startStopwatch();
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // ==================== MQTT ====================
   function ensureConnected() {
     if (state.client || typeof window.mqtt === "undefined") return;
@@ -193,6 +298,12 @@
       if (state.room) {
         subscribeRoomTopics(state.room.roomId);
         publishMyPlayerState();
+        if (state.room.hostId === state.myId) {
+          publishRoomListing();
+          if (state.room.status === "playing" && state.room.spec && state.room.spec.length) {
+            publishRoomState(state.room.spec);
+          }
+        }
       }
       render();
     });
@@ -212,7 +323,8 @@
     c.on("message", handleMqttMessage);
 
     window.addEventListener("pagehide", () => {
-      leaveRoom(true);
+      // Giữ nguyên cache localStorage để nếu mất mạng / reload vẫn khôi phục đáp án đã chọn!
+      savePkCache();
     });
   }
 
@@ -344,6 +456,7 @@
     };
     state.room.items = items;
     state.room.status = "playing";
+    savePkCache();
     startStopwatch();
     publishMyPlayerState();
     render();
@@ -489,6 +602,7 @@
       if (state.room && state.room.hostId === state.myId) publishRoomListing();
     }, 30000);
 
+    savePkCache();
     render();
   }
 
@@ -523,6 +637,7 @@
 
     subscribeRoomTopics(code);
     publishMyPlayerState();
+    savePkCache();
     render();
   }
 
@@ -553,6 +668,7 @@
     publishRoomState([]);
     publishMyPlayerState();
     publishRoomListing();
+    savePkCache();
     render();
   }
 
@@ -572,6 +688,7 @@
     state.room = null;
     state.players.clear();
     state.play = { index: 0, locked: false, selected: null, startedAt: 0, finished: false, elapsedMs: 0, records: [] };
+    clearPkCache();
     if (!silent) render();
   }
 
@@ -590,6 +707,7 @@
       state.play.elapsedMs = Date.now() - state.play.startedAt;
       stopStopwatch();
     }
+    savePkCache();
     publishMyPlayerState();
     render();
   }
@@ -600,12 +718,14 @@
       state.play.index++;
       state.play.locked = false;
       state.play.selected = null;
+      savePkCache();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       state.play.finished = true;
       if (!state.play.elapsedMs) state.play.elapsedMs = Date.now() - state.play.startedAt;
       stopStopwatch();
+      savePkCache();
       publishMyPlayerState();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -929,6 +1049,11 @@
         </div>
 
         <div class="question-card">
+          ${
+            !state.connected
+              ? `<div class="block-case" style="margin-bottom:14px;">⚠️ <strong>Đang mất kết nối mạng</strong> — Đáp án bạn chọn (đã lưu ${state.play.records.length}/${r.items.length} câu) đang được cache an toàn trên máy và sẽ tự đồng bộ khi có mạng lại!</div>`
+              : ""
+          }
           <div class="pk-steps-bar" aria-label="Tiến độ câu hỏi (không thể quay lại)">
             ${stepsHtml}
           </div>
@@ -994,6 +1119,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
               <span class="badge badge-success">🏁 Đã hoàn thành trận PK #${esc(r.roomId)}</span>
+              ${!state.connected ? `<span class="badge badge-warning">⚠️ Chờ có mạng để đồng bộ điểm</span>` : ""}
               <h2 style="margin-top:6px;">Hạng hiện tại của bạn: #${myRank} / ${players.length}</h2>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1058,15 +1184,26 @@
     }
   });
 
+  let pkCacheRestored = false;
+  function ensurePkCacheRestored() {
+    if (pkCacheRestored) return;
+    pkCacheRestored = true;
+    restorePkCache();
+  }
+
   window.addEventListener("webhoc:view", (e) => {
     if (e.detail === "pk") {
+      ensurePkCacheRestored();
       ensureConnected();
       render();
     }
   });
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Kết nối sẵn để nhận thông báo mời PK bump lên kể cả khi đang ở tab khác
-    setTimeout(ensureConnected, 1200);
+    // Khôi phục trận PK đang dở (nếu lỡ mất mạng / tải lại trang)
+    ensurePkCacheRestored();
+    if (isViewActive()) render();
+    // Kết nối sẵn để nhận thông báo mời PK bump lên và tự đồng bộ lại đáp án đã cache
+    setTimeout(ensureConnected, 800);
   });
 })();

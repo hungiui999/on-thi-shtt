@@ -168,6 +168,124 @@
     }
   }
 
+  const SESSION_KEY = "webhoc_ui_session_v1";
+  let restoringSession = false;
+
+  function saveUiSession() {
+    if (restoringSession) return;
+    try {
+      const payload = {
+        savedAt: Date.now(),
+        view: state.view,
+        study: state.study,
+        gallery: state.gallery,
+        flashcards: {
+          lessonFilter: state.flashcards.lessonFilter,
+          onlyUnknown: state.flashcards.onlyUnknown,
+          onlyHighlight: state.flashcards.onlyHighlight,
+          cardIds: state.flashcards.cards.map((c) => c.id),
+          index: state.flashcards.index,
+          flipped: state.flashcards.flipped
+        },
+        quiz: {
+          phase: state.quiz.phase,
+          config: state.quiz.config,
+          session: state.quiz.session
+            ? Object.assign({}, state.quiz.session, { savedAt: Date.now() })
+            : null
+        }
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+    } catch (e) {
+      // Ignore storage quota errors
+    }
+  }
+
+  function startExamCountdownIfNeeded() {
+    clearQuizTimer();
+    const sess = state.quiz.session;
+    if (!sess || sess.mode !== "exam" || sess.submitted || state.quiz.phase !== "active") return;
+    state.quiz.timerId = setInterval(() => {
+      if (!state.quiz.session || state.quiz.phase !== "active") {
+        clearQuizTimer();
+        return;
+      }
+      state.quiz.session.remainingSec--;
+      const timerEl = document.getElementById("quiz-timer-display");
+      if (timerEl) timerEl.textContent = "⏱️ " + formatDuration(state.quiz.session.remainingSec);
+      if (state.quiz.session.remainingSec <= 0) {
+        submitQuizSession();
+      }
+    }, 1000);
+  }
+
+  function restoreUiSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return false;
+      restoringSession = true;
+
+      if (data.study && typeof data.study === "object") {
+        if (data.study.lessonId && LESSON_MAP.has(data.study.lessonId)) state.study.lessonId = data.study.lessonId;
+        if (data.study.subTab === "lesson" || data.study.subTab === "tables") state.study.subTab = data.study.subTab;
+        if (typeof data.study.showImagePane === "boolean") state.study.showImagePane = data.study.showImagePane;
+        if (PAGE_MAP.has(Number(data.study.currentPage))) state.study.currentPage = Number(data.study.currentPage);
+        if (typeof data.study.paneZoom === "number") state.study.paneZoom = Math.min(220, Math.max(60, data.study.paneZoom));
+      }
+
+      if (data.gallery && typeof data.gallery === "object") {
+        if (typeof data.gallery.search === "string") state.gallery.search = data.gallery.search;
+        if (["all", "b2", "b3", "annotated"].includes(data.gallery.filter)) state.gallery.filter = data.gallery.filter;
+      }
+
+      if (data.flashcards && typeof data.flashcards === "object") {
+        state.flashcards.lessonFilter = data.flashcards.lessonFilter || "all";
+        state.flashcards.onlyUnknown = !!data.flashcards.onlyUnknown;
+        state.flashcards.onlyHighlight = !!data.flashcards.onlyHighlight;
+        const fcMap = new Map(FLASHCARDS.map((c) => [c.id, c]));
+        const restoredDeck = Array.isArray(data.flashcards.cardIds)
+          ? data.flashcards.cardIds.map((id) => fcMap.get(id)).filter(Boolean)
+          : [];
+        if (restoredDeck.length) {
+          state.flashcards.cards = restoredDeck;
+          state.flashcards.index = Math.min(Number(data.flashcards.index) || 0, restoredDeck.length - 1);
+          state.flashcards.flipped = !!data.flashcards.flipped;
+        } else {
+          rebuildFlashcardDeck(true);
+        }
+      } else {
+        rebuildFlashcardDeck(true);
+      }
+
+      if (data.quiz && typeof data.quiz === "object") {
+        if (data.quiz.config && typeof data.quiz.config === "object") {
+          Object.assign(state.quiz.config, data.quiz.config);
+        }
+        if (data.quiz.session && Array.isArray(data.quiz.session.items) && data.quiz.session.items.length) {
+          const s = data.quiz.session;
+          if (s.mode === "exam" && !s.submitted && s.savedAt) {
+            const awaySec = Math.max(0, Math.floor((Date.now() - Number(s.savedAt)) / 1000));
+            s.remainingSec = Math.max(1, (Number(s.remainingSec) || 60) - awaySec);
+          }
+          state.quiz.session = s;
+          state.quiz.phase = ["setup", "active", "results"].includes(data.quiz.phase) ? data.quiz.phase : "active";
+          startExamCountdownIfNeeded();
+        }
+      }
+
+      const validViews = ["dashboard", "study", "flashcards", "quiz", "pk", "gallery"];
+      const targetView = validViews.includes(data.view) ? data.view : "dashboard";
+      restoringSession = false;
+      setView(targetView);
+      return true;
+    } catch (e) {
+      restoringSession = false;
+      return false;
+    }
+  }
+
   function shuffleArray(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -231,6 +349,7 @@
     else if (viewName === "flashcards") renderFlashcards();
     else if (viewName === "quiz") renderQuiz();
     else if (viewName === "gallery") renderGallery();
+    saveUiSession();
     window.dispatchEvent(new CustomEvent("webhoc:view", { detail: viewName }));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -871,6 +990,7 @@
         }
       });
     }
+    saveUiSession();
   }
 
   // ==================== FLASHCARDS VIEW ====================
@@ -1056,6 +1176,7 @@
         renderFlashcards();
       });
     }
+    saveUiSession();
   }
 
   // ==================== QUIZ & EXAM ENGINE ====================
@@ -1193,6 +1314,7 @@
     if (state.quiz.phase === "setup") renderQuizSetup(container);
     else if (state.quiz.phase === "active") renderQuizActive(container);
     else renderQuizResults(container);
+    saveUiSession();
   }
 
   function renderQuizSetup(container) {
@@ -1936,6 +2058,7 @@
     container.querySelectorAll("[data-gallery-page]").forEach((card) =>
       card.addEventListener("click", () => openModal(Number(card.dataset.galleryPage)))
     );
+    saveUiSession();
   }
 
   // ==================== LIGHTBOX IMAGE MODAL ====================
@@ -2261,8 +2384,11 @@
     initModalHandlers();
     initGlobalSearch();
     initKeyboardShortcuts();
-    rebuildFlashcardDeck(true);
-    setView("dashboard");
+    window.addEventListener("pagehide", saveUiSession);
+    if (!restoreUiSession()) {
+      rebuildFlashcardDeck(true);
+      setView("dashboard");
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);
