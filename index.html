@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ôn &amp; Thi Trắc nghiệm Luật Sở hữu Trí tuệ (Trang 18–68)</title>
-  <script>window.APP_VERSION = "20261218-01";</script>
-  <link rel="stylesheet" href="styles.css?v=20261218-01" />
+  <script>window.APP_VERSION = "20261218-02";</script>
+  <link rel="stylesheet" href="styles.css?v=20261218-02" />
 </head>
 <body>
   <header class="app-header">
@@ -30,6 +30,9 @@
         </button>
         <button class="nav-btn" data-view="quiz">
           <span class="nav-ico">📝</span><span>Trắc nghiệm</span>
+        </button>
+        <button class="nav-btn" data-view="pk">
+          <span class="nav-ico">⚔️</span><span>Thi đấu PK</span>
         </button>
         <button class="nav-btn" data-view="gallery">
           <span class="nav-ico">🖼️</span><span>51 Trang ảnh</span>
@@ -63,6 +66,9 @@
 
     <!-- ==================== VIEW: QUIZ ==================== -->
     <section id="view-quiz" class="view"></section>
+
+    <!-- ==================== VIEW: PK ARENA ==================== -->
+    <section id="view-pk" class="view"></section>
 
     <!-- ==================== VIEW: GALLERY ==================== -->
     <section id="view-gallery" class="view"></section>
@@ -120,14 +126,16 @@
   </div>
 
   <!-- Data scripts (file:// friendly, zero CORS issues) -->
-  <script src="data/pages.js?v=20261218-01"></script>
-  <script src="data/lessons.js?v=20261218-01"></script>
-  <script src="data/flashcards.js?v=20261218-01"></script>
-  <script src="data/questions.js?v=20261218-01"></script>
-  <script src="data/bank.js?v=20261218-01"></script>
-  <script src="app.js?v=20261218-01"></script>
+  <script src="data/pages.js?v=20261218-02"></script>
+  <script src="data/lessons.js?v=20261218-02"></script>
+  <script src="data/flashcards.js?v=20261218-02"></script>
+  <script src="data/questions.js?v=20261218-02"></script>
+  <script src="data/bank.js?v=20261218-02"></script>
+  <script src="app.js?v=20261218-02"></script>
   <!-- Hiện người đang truy cập & nhắn tin trực tiếp (MQTT) + tự động tải lại khi có bản mới -->
-  <script src="assets/vendor/mqtt.min.js?v=20261218-01"></script>
-  <script src="presence.js?v=20261218-01"></script>
+  <script src="assets/vendor/mqtt.min.js?v=20261218-02"></script>
+  <script src="presence.js?v=20261218-02"></script>
+  <!-- Đấu trường PK trực tuyến -->
+  <script src="pk.js?v=20261218-02"></script>
 </body>
 </html>

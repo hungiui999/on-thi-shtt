@@ -389,6 +389,11 @@
         <h2>Bắt đầu nhanh</h2>
       </div>
       <div class="quick-actions-grid">
+        <button class="quick-card" id="qa-pk-arena" style="border-color: var(--primary-border); background: var(--primary-soft);">
+          <span class="quick-card-ico">⚔️</span>
+          <h3>Thi đấu PK trực tuyến</h3>
+          <p>Tạo hoặc vào phòng PK, biết đúng/sai &amp; đáp án ngay, không quay lại, đua tổng thời gian hoàn thành.</p>
+        </button>
         <button class="quick-card" id="qa-mock-exam">
           <span class="quick-card-ico">⚡</span>
           <h3>Thi thử 30 câu (30 phút)</h3>
@@ -451,6 +456,8 @@
     container.querySelectorAll("[data-action='open-page-modal']").forEach((btn) => {
       btn.addEventListener("click", () => openModal(Number(btn.dataset.page)));
     });
+
+    document.getElementById("qa-pk-arena").addEventListener("click", () => setView("pk"));
 
     document.getElementById("qa-mock-exam").addEventListener("click", () => {
       startQuickQuiz({ mode: "exam", source: "all", count: 30, minutes: 30, title: "Thi thử 30 câu (Bài 2 & 3)" });

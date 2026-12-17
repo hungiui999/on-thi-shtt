@@ -27,6 +27,7 @@
     study: "📖 Học bài",
     flashcards: "🃏 Thẻ ghi nhớ",
     quiz: "📝 Trắc nghiệm",
+    pk: "⚔️ Thi đấu PK",
     gallery: "🖼️ Xem ảnh"
   };
 

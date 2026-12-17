@@ -1774,3 +1774,121 @@ body.no-kp-underline u.kp.kp-warn {
   font-weight: inherit;
   color: inherit;
 }
+
+/* ==================== PK ARENA ==================== */
+.pk-home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.pk-active-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+.pk-board-card {
+  position: sticky;
+  top: 78px;
+}
+
+.pk-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pk-player-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.pk-player-row.is-me {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+
+.pk-player-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pk-rank {
+  font-weight: 800;
+  min-width: 24px;
+  text-align: center;
+}
+
+.pk-pname {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pk-player-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.pk-steps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.pk-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-light);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.pk-step-dot.cur {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
+}
+
+.pk-step-dot.ok {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.pk-step-dot.bad {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (max-width: 1100px) {
+  .pk-active-layout {
+    grid-template-columns: 1fr;
+  }
+  .pk-board-card {
+    position: static;
+  }
+}
