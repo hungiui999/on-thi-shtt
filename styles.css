@@ -1750,3 +1750,27 @@ button, input, select {
 #modal-page-badge {
   white-space: nowrap;
 }
+
+/* ==================== KEY-POINT UNDERLINES ==================== */
+u.kp {
+  text-decoration: underline;
+  text-decoration-color: #2563eb;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
+  font-weight: 600;
+  color: inherit;
+}
+
+u.kp.kp-warn {
+  text-decoration-color: #dc2626;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+body.no-kp-underline u.kp,
+body.no-kp-underline u.kp.kp-warn {
+  text-decoration: none;
+  font-weight: inherit;
+  color: inherit;
+}

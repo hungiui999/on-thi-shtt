@@ -59,6 +59,34 @@
       .replace(/'/g, "&#39;");
   }
 
+  // Tự động gạch chân các ý chính (mốc thời hạn, con số, điều luật, từ khóa loại trừ & khái niệm cốt lõi)
+  const KP_WARN_RE = /(\b(?:tháng thứ\s*\d+|tối đa\s*\d+\s*(?:năm|tháng|lần)|24\s*giờ\s*ngày\s*31\s*tháng\s*12|01\/07\/2006|50\/2005\/QH11|\d+(?:[.,]\d+)?\s*(?:%|năm|tháng|ngày|giờ|lần|triệu USD|tỷ đồng|quốc gia)|2\/3|1\/3|1777|1952|KHÔNG|BẮT BUỘC|VÔ THỜI HẠN|CHỨNG CỨ|PHÁP LÝ|THƯƠNG MẠI|NHÀ NƯỚC|ĐÃ RÚT|TỪ CHỐI|CHƯA TỪNG ĐƯỢC NỘP|HÌNH THỨC|NỘI DUNG|PHẦN LỚN NHẤT|ĐỔI MỚI MẠNH MẼ NHẤT|CẤP VĂN BẰNG BẢO HỘ|SỬ DỤNG HỢP PHÁP|BẢO MẬT|LẬP THÀNH VĂN BẢN|MUA)\b|vô thời hạn|không phải là hiểu biết thông thường|không được thẩm định nội dung|không trở thành chủ sở hữu|không có quyền chiếm hữu|không cần phải có văn bằng bảo hộ|không cần văn bằng bảo hộ|không bảo hộ nội dung|không mất tính mới|mất tính mới|không được phép|không trả nhuận bút|ngoại trừ)/gu;
+
+  const KP_MAIN_RE = /(Khoản\s+\d+\s+Điều\s+\d+|Điều\s+\d+(?:\s+Luật\s+SHTT|\s+BLDS)?|Thông tư\s+\d+\/\d+(?:\/[A-Z0-9\-]+)?|Nghị định\s+(?:số\s+)?\d+\/\d+(?:\/[A-Z0-9\-]+)?|Thỏa ước TRIPS|Hiệp định Thương mại Việt[–-]Mỹ|tính mới thương mại|tính mới|trình độ sáng tạo|tính sáng tạo|khả năng áp dụng công nghiệp|tính nguyên gốc|khả năng phân biệt|hình thức thể hiện|tài sản vô hình|duy trì hiệu lực|gia hạn hiệu lực|chấm dứt hiệu lực|hủy bỏ hiệu lực|nguyên tắc nộp đơn đầu tiên|nguyên tắc ưu tiên|thẩm định hình thức|thẩm định nội dung|thẩm định lại|nhãn hiệu nổi tiếng|nhãn hiệu tập thể|nhãn hiệu chứng nhận|nhãn hiệu liên kết|tên thương mại|chỉ dẫn địa lý|bí mật kinh doanh|kiểu dáng công nghiệp|thiết kế bố trí|giải pháp hữu ích|quyền nhân thân|quyền tài sản|tương đương sinh học|cảnh giác dược|thử nghiệm lâm sàng(?:\s+pha\s+\d)?|GMP[\s\-–]+(?:WHO|EU)|USPTO|WHO[\-–]UMC|VCPMC|CISAC|first to file|first to use|dễ nhận biết,\s*dễ ghi nhớ|khác biệt đáng kể|đại diện hợp pháp tại Việt Nam|Sổ đăng ký quốc gia|Công báo SHCN|Cục Bản quyền tác giả|Bộ Khoa học và Công nghệ|Bộ Văn hóa, Thể thao và Du lịch|Bộ Nông nghiệp và Phát triển nông thôn|Honda DREAM II|Humphry Davy|hãng bia BASS|Colgate|Unilever|Truyện Kiều|Tình thôi xót xa)/giu;
+
+  function formatKeyPoints(raw) {
+    let html = esc(raw);
+    const tokens = [];
+    const protect = (match, cls) => {
+      const idx = tokens.length;
+      tokens.push(`<u class="${cls}">${match}</u>`);
+      return `\u0000KP${idx}\u0000`;
+    };
+    // Hỗ trợ cú pháp đánh dấu tường minh nếu có
+    html = html.replace(/!!(.+?)!!/g, (_, m) => protect(m, "kp kp-warn"));
+    html = html.replace(/==(.+?)==/g, (_, m) => protect(m, "kp"));
+    // Gạch chân đỏ: mốc thời hạn, số liệu, từ khóa bẫy/loại trừ
+    html = html.replace(KP_WARN_RE, (m) => protect(m, "kp kp-warn"));
+    // Gạch chân xanh: điều luật, khái niệm cốt lõi, vụ án/ví dụ
+    html = html.replace(KP_MAIN_RE, (m) => protect(m, "kp"));
+    return html.replace(/\u0000KP(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+  }
+
+  let underlineEnabled = localStorage.getItem("webhoc_underline_kp") !== "0";
+  function applyUnderlineMode() {
+    document.body.classList.toggle("no-kp-underline", !underlineEnabled);
+  }
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -498,7 +526,7 @@
       return `
         <div class="block-item block-def">
           <strong>${esc(block.term)}</strong>
-          <span>${esc(block.text)}</span>
+          <span>${formatKeyPoints(block.text)}</span>
         </div>
       `;
     }
@@ -506,7 +534,7 @@
       return `
         <div class="block-item block-highlight">
           <h4>💡 ${esc(block.title)}</h4>
-          <ul>${block.items.map((it) => `<li>${esc(it)}</li>`).join("")}</ul>
+          <ul>${block.items.map((it) => `<li>${formatKeyPoints(it)}</li>`).join("")}</ul>
         </div>
       `;
     }
@@ -514,7 +542,7 @@
       return `
         <div class="block-item block-case">
           <h4>📌 ${esc(block.title)}</h4>
-          <p style="font-size: 0.92rem;">${esc(block.body)}</p>
+          <p style="font-size: 0.92rem;">${formatKeyPoints(block.body)}</p>
         </div>
       `;
     }
@@ -531,7 +559,7 @@
       return `
         <div class="block-item block-annotation ${cls}">
           <h4>${ico} ${esc(block.title)}</h4>
-          <ul>${block.items.map((it) => `<li>${esc(it)}</li>`).join("")}</ul>
+          <ul>${block.items.map((it) => `<li>${formatKeyPoints(it)}</li>`).join("")}</ul>
         </div>
       `;
     }
@@ -539,12 +567,12 @@
       return `
         <div class="block-item block-list">
           ${block.title ? `<strong style="font-size: 0.95rem;">${esc(block.title)}</strong>` : ""}
-          <ul>${block.items.map((it) => `<li>${esc(it)}</li>`).join("")}</ul>
+          <ul>${block.items.map((it) => `<li>${formatKeyPoints(it)}</li>`).join("")}</ul>
         </div>
       `;
     }
     if (block.type === "keypoint") {
-      return `<div class="block-item block-keypoint">${esc(block.text)}</div>`;
+      return `<div class="block-item block-keypoint">${formatKeyPoints(block.text)}</div>`;
     }
     if (block.type === "table") {
       return `
@@ -557,7 +585,7 @@
               </thead>
               <tbody>
                 ${block.rows
-                  .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`)
+                  .map((r) => `<tr>${r.map((c) => `<td>${formatKeyPoints(c)}</td>`).join("")}</tr>`)
                   .join("")}
               </tbody>
             </table>
@@ -608,8 +636,8 @@
                         return `
                           <tr>
                             <td><strong>${esc(row[0])}</strong></td>
-                            <td>${esc(row[1])}</td>
-                            <td>${esc(row[2])}</td>
+                            <td>${formatKeyPoints(row[1])}</td>
+                            <td>${formatKeyPoints(row[2])}</td>
                             <td><button class="page-chip" data-sync-page="${pageNum}">${esc(row[3])}</button></td>
                           </tr>
                         `;
@@ -726,6 +754,9 @@
           <p style="font-size:0.86rem; color:var(--text-light);">Bấm vào bất kỳ nút <strong>📷 Tr. X</strong> nào trong bài để mở ngay trang ảnh gốc tương ứng bên cạnh.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm ${underlineEnabled ? "btn-primary" : "btn-outline"}" id="btn-toggle-underline" title="Bật hoặc tắt gạch chân các ý chính">
+            🖍️ Gạch chân ý chính: ${underlineEnabled ? "Bật" : "Tắt"}
+          </button>
           <button class="btn btn-sm ${state.study.subTab === "tables" ? "btn-primary" : "btn-outline"}" id="btn-study-tables">
             📊 Bảng tra cứu mốc thời hạn
           </button>
@@ -754,6 +785,13 @@
         if (l && l.pages.length) state.study.currentPage = l.pages[0];
         renderStudy();
       });
+    });
+
+    document.getElementById("btn-toggle-underline").addEventListener("click", () => {
+      underlineEnabled = !underlineEnabled;
+      localStorage.setItem("webhoc_underline_kp", underlineEnabled ? "1" : "0");
+      applyUnderlineMode();
+      renderStudy();
     });
 
     document.getElementById("btn-study-tables").addEventListener("click", () => {
@@ -886,7 +924,7 @@
                 <span class="badge badge-success">Đáp án chuẩn giáo trình</span>
                 <button class="page-chip" id="fc-view-page">📷 Xem ảnh Trang ${card.page}</button>
               </div>
-              <div class="fc-face-body">${esc(card.back)}</div>
+              <div class="fc-face-body">${formatKeyPoints(card.back)}</div>
               <div class="fc-face-bottom">
                 <span>Bấm để lật lại mặt trước</span>
                 <span>Phím 1: Cần ôn · Phím 2: Đã thuộc</span>
@@ -1459,7 +1497,7 @@
           <strong>${q.selected === q.answer ? "✓ Chính xác!" : "✕ Chưa chính xác — Đáp án đúng là " + letters[q.answer]}</strong>
           ${q.page ? `<button class="page-chip" id="quiz-open-source-page">📷 Xem trang sách gốc (Trang ${q.page})</button>` : ""}
         </div>
-        <p style="font-size:0.9rem;">${esc(q.explanation)}</p>
+        <p style="font-size:0.9rem;">${formatKeyPoints(q.explanation)}</p>
         ${q.doubt ? `<p style="font-size:0.84rem; margin-top:8px; color:var(--warning);">⚠️ Lưu ý: ${esc(q.doubt)}</p>` : ""}
       </div>
     `
@@ -1715,7 +1753,7 @@
               .join("")}
           </div>
           <div style="font-size:0.86rem; color:var(--text-muted); background:var(--surface-alt); padding:10px 12px; border-radius:6px;">
-            <strong>Giải thích:</strong> ${esc(item.explanation)}
+            <strong>Giải thích:</strong> ${formatKeyPoints(item.explanation)}
             ${item.doubt ? `<div style="margin-top:6px; color:var(--warning);">⚠️ Lưu ý: ${esc(item.doubt)}</div>` : ""}
           </div>
         </article>
@@ -2212,6 +2250,7 @@
       if (e.key === "Enter" || e.key === " ") setView("dashboard");
     });
 
+    applyUnderlineMode();
     initModalHandlers();
     initGlobalSearch();
     initKeyboardShortcuts();
