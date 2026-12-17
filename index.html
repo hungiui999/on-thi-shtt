@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn &amp; Thi Trắc nghiệm Luật Sở hữu Trí tuệ (Trang 18–68)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <div class="brand-icon" aria-hidden="true">⚖️</div>
+        <div class="brand-text">
+          <span class="brand-title">SHTT Master</span>
+          <span class="brand-subtitle">Bài 2 &amp; Bài 3 · 51 trang giáo trình gốc</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="nav-ico">🏠</span><span>Tổng quan</span>
+        </button>
+        <button class="nav-btn" data-view="study">
+          <span class="nav-ico">📖</span><span>Học bài &amp; Ảnh gốc</span>
+        </button>
+        <button class="nav-btn" data-view="flashcards">
+          <span class="nav-ico">🃏</span><span>Thẻ ghi nhớ</span>
+        </button>
+        <button class="nav-btn" data-view="quiz">
+          <span class="nav-ico">📝</span><span>Trắc nghiệm</span>
+        </button>
+        <button class="nav-btn" data-view="gallery">
+          <span class="nav-ico">🖼️</span><span>51 Trang ảnh</span>
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input
+            type="search"
+            id="global-search-input"
+            placeholder="Tìm từ khóa, số trang..."
+            autocomplete="off"
+          />
+          <div class="search-results-dropdown hidden" id="global-search-results"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== VIEW: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view active"></section>
+
+    <!-- ==================== VIEW: STUDY ==================== -->
+    <section id="view-study" class="view"></section>
+
+    <!-- ==================== VIEW: FLASHCARDS ==================== -->
+    <section id="view-flashcards" class="view"></section>
+
+    <!-- ==================== VIEW: QUIZ ==================== -->
+    <section id="view-quiz" class="view"></section>
+
+    <!-- ==================== VIEW: GALLERY ==================== -->
+    <section id="view-gallery" class="view"></section>
+  </main>
+
+  <!-- ==================== GLOBAL IMAGE LIGHTBOX MODAL ==================== -->
+  <div id="image-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-page-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-toolbar">
+        <div class="modal-title-group">
+          <span class="badge badge-primary" id="modal-page-badge">Trang 18</span>
+          <h3 id="modal-page-title">Tiêu đề trang</h3>
+        </div>
+        <div class="modal-controls">
+          <button class="btn btn-sm btn-ghost" id="modal-prev-page" title="Trang trước (←)">← Trước</button>
+          <button class="btn btn-sm btn-ghost" id="modal-next-page" title="Trang sau (→)">Sau →</button>
+          <span class="toolbar-divider"></span>
+          <button class="btn btn-sm btn-ghost" id="modal-zoom-out" title="Thu nhỏ">−</button>
+          <span class="zoom-label" id="modal-zoom-label">100%</span>
+          <button class="btn btn-sm btn-ghost" id="modal-zoom-in" title="Phóng to">+</button>
+          <button class="btn btn-sm btn-ghost" id="modal-zoom-reset" title="Vừa khung">Vừa khung</button>
+          <button class="btn btn-sm btn-danger-soft" id="modal-close" title="Đóng (Esc)">✕ Đóng</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-canvas" id="modal-canvas">
+          <img id="modal-img" src="" alt="Ảnh trang giáo trình" draggable="false" />
+        </div>
+        <aside class="modal-sidebar">
+          <div class="modal-info-block">
+            <div class="modal-meta-row">
+              <span class="badge badge-neutral" id="modal-unit-badge">Bài 2</span>
+              <span class="badge badge-highlight hidden" id="modal-anno-badge">Có đánh dấu</span>
+            </div>
+            <h4>Tóm tắt nội dung trang</h4>
+            <p id="modal-page-summary" class="modal-summary-text"></p>
+          </div>
+          <div class="modal-info-block hidden" id="modal-anno-box">
+            <h4>🖍️ Ghi chú / Đánh dấu trên trang</h4>
+            <ul id="modal-anno-list" class="modal-anno-list"></ul>
+          </div>
+          <div class="modal-info-block">
+            <h4>Học nhanh từ trang này</h4>
+            <div class="modal-actions-stack">
+              <button class="btn btn-primary btn-block" id="modal-go-study">📖 Đọc bài học trang này</button>
+              <button class="btn btn-outline btn-block" id="modal-go-quiz">📝 Làm trắc nghiệm chuyên đề này</button>
+            </div>
+            <div id="modal-related-questions" class="modal-related-qs"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data scripts (file:// friendly, zero CORS issues) -->
+  <script src="data/pages.js"></script>
+  <script src="data/lessons.js"></script>
+  <script src="data/flashcards.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

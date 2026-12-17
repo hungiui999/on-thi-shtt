@@ -1,0 +1,4 @@
+# Ảnh gốc độ phân giải cao (đã có bản tối ưu trong assets/pages)
+im/
+__pycache__/
+*.log
